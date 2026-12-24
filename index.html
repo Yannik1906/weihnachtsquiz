@@ -249,6 +249,22 @@
     margin-top: 18px;
   }
 
+  .review { margin-top: 20px; }
+  .review[hidden] { display: none; }
+
+  .review-item {
+    background: white;
+    border-left: 5px solid var(--red);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+
+  .review-item .tag { display: inline-block; margin-bottom: 6px; }
+  .review-item .q { font-weight: 600; margin: 4px 0 8px; }
+  .review-item .wrong { color: var(--red); }
+  .review-item .right { color: var(--green); font-weight: 600; }
+
   .confetti {
     position: fixed;
     top: -20px;
@@ -338,7 +354,11 @@
         Ausgestellt am <span id="voucher-date"></span>. Frohe Weihnachten!
       </div>
     </div>
-    <p class="center no-print"><button class="btn" id="print-btn">Gutschein drucken</button></p>
+    <p class="center no-print">
+      <button class="btn" id="print-btn">Gutschein drucken</button>
+      <button class="btn-ghost" id="review-btn">Meine Fehler anschauen</button>
+    </p>
+    <div class="review no-print" id="review" hidden></div>
   </section>
 
 </main>
@@ -585,8 +605,58 @@
   function showWin(score) {
     $("win-score").textContent = `${score} / ${deck.length}`;
     $("voucher-date").textContent = new Date().toLocaleDateString("de-DE");
+    renderReview();
     showScreen("win");
     launchConfetti();
+  }
+
+  function renderReview() {
+    const review = $("review");
+    review.hidden = true;
+    review.innerHTML = "";
+    $("review-btn").textContent = "Meine Fehler anschauen";
+
+    const mistakes = deck
+      .map((q, idx) => ({ ...q, chosen: selections[idx] }))
+      .filter((q) => q.chosen !== q.answers[0]);
+
+    if (mistakes.length === 0) {
+      const perfect = document.createElement("p");
+      perfect.className = "center";
+      perfect.textContent = "Keine Fehler. 20 von 20. Angeber!";
+      review.appendChild(perfect);
+      return;
+    }
+
+    mistakes.forEach((q) => {
+      const item = document.createElement("div");
+      item.className = "review-item";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = q.category;
+
+      const question = document.createElement("div");
+      question.className = "q";
+      question.textContent = q.question;
+
+      const chosen = document.createElement("div");
+      chosen.className = "wrong";
+      chosen.textContent = `Deine Antwort: ${q.chosen}`;
+
+      const correct = document.createElement("div");
+      correct.className = "right";
+      correct.textContent = `Richtig: ${q.answers[0]}`;
+
+      item.append(tag, question, chosen, correct);
+      review.appendChild(item);
+    });
+  }
+
+  function toggleReview() {
+    const review = $("review");
+    review.hidden = !review.hidden;
+    $("review-btn").textContent = review.hidden ? "Meine Fehler anschauen" : "Fehler ausblenden";
   }
 
   function launchConfetti() {
@@ -622,6 +692,7 @@
   $("next-btn").addEventListener("click", nextQuestion);
   $("back-btn").addEventListener("click", previousQuestion);
   $("print-btn").addEventListener("click", () => window.print());
+  $("review-btn").addEventListener("click", toggleReview);
 
   createSnow();
 </script>
