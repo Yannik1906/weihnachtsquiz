@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papas Weihnachtsquiz</title>
+<style>
+  :root {
+    --red: #b3202a;
+    --red-dark: #7d141b;
+    --green: #1f5f3f;
+    --gold: #d9a93f;
+    --cream: #fff8ec;
+    --ink: #2b1d14;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at top, #24563f 0%, #0f2c20 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  .flake {
+    position: fixed;
+    top: -10px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0.8;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) translateX(40px); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+    background: var(--cream);
+    border-radius: 18px;
+    padding: 36px 32px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    border: 6px solid var(--red);
+    outline: 3px dashed var(--gold);
+    outline-offset: -16px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: pop 0.35s ease; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--red);
+    font-size: 2.2rem;
+    margin: 0 0 12px;
+    text-align: center;
+  }
+
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem;
+    margin: 6px 0 20px;
+    line-height: 1.35;
+  }
+
+  p { line-height: 1.55; font-size: 1.05rem; }
+
+  .center { text-align: center; }
+
+  .rules {
+    background: white;
+    border-left: 5px solid var(--green);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 20px 0;
+  }
+
+  .rules li { margin: 6px 0; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    transition: transform 0.1s ease, background 0.2s ease;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn {
+    background: var(--red);
+    color: white;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: 0 4px 0 var(--red-dark);
+  }
+
+  .btn:hover { background: #c92a35; }
+  .btn:disabled { background: #aaa; box-shadow: 0 4px 0 #888; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    padding: 14px 18px;
+    text-decoration: underline;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    background: var(--green);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  .progress {
+    height: 10px;
+    background: #e8dcc6;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.3s ease;
+  }
+
+  .options { display: grid; gap: 10px; }
+
+  .option {
+    background: white;
+    border: 2px solid #e0d3bb;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 1rem;
+  }
+
+  .option:hover { border-color: var(--green); }
+
+  .option.selected {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .spinner {
+    width: 60px;
+    height: 60px;
+    margin: 30px auto;
+    border: 6px solid #e8dcc6;
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .score {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--red);
+    text-align: center;
+    margin: 10px 0;
+  }
+
+  .voucher {
+    margin: 24px 0;
+    padding: 32px 24px;
+    background: linear-gradient(135deg, #fffdf7, #f7ecd4);
+    border: 3px double var(--gold);
+    border-radius: 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .voucher::before,
+  .voucher::after {
+    content: "";
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    background: var(--cream);
+    border: 3px double var(--gold);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .voucher::before { left: -16px; }
+  .voucher::after { right: -16px; }
+
+  .voucher .label {
+    letter-spacing: 0.4em;
+    font-weight: 700;
+    color: var(--green);
+    font-size: 0.9rem;
+  }
+
+  .voucher .title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.4rem;
+    color: var(--red);
+    margin: 8px 0;
+  }
+
+  .voucher .sub { font-size: 1.15rem; }
+
+  .voucher .fine {
+    font-size: 0.85rem;
+    color: #6b5a4a;
+    margin-top: 18px;
+  }
+
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    pointer-events: none;
+    z-index: 5;
+    animation: confetti-fall linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  @media (max-width: 520px) {
+    .card { padding: 28px 18px; }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.2rem; }
+    .voucher .title { font-size: 1.9rem; }
+  }
+
+  @media print {
+    body { background: white; }
+    .flake, .confetti, .no-print { display: none !important; }
+    .card { box-shadow: none; border: none; outline: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+
+  <section id="screen-start" class="screen active">
+    <h1>Frohe Weihnachten, Papa!</h1>
+    <p class="center">Dein Geschenk ist gut versteckt. Hinter diesem Quiz.</p>
+    <div class="rules">
+      <ul>
+        <li><strong>20 Fragen</strong> zu EHC Freiburg, SC Freiburg, Angeln und Allgemeinwissen</li>
+        <li>Mindestens <strong>17 richtige Antworten</strong>, sonst gibt's nix</li>
+        <li>Ob du richtig lagst, erfährst du erst ganz am Ende</li>
+        <li>Kein Google, kein Handy, keine Hilfe von Mama</li>
+      </ul>
+    </div>
+    <p class="center"><button class="btn" id="start-btn">Ich bin bereit</button></p>
+  </section>
+
+  <section id="screen-quiz" class="screen">
+    <div class="meta">
+      <span class="tag" id="q-category"></span>
+      <span id="q-counter"></span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="q-progress"></div></div>
+    <h2 id="q-text"></h2>
+    <div class="options" id="q-options"></div>
+    <div class="nav">
+      <button class="btn-ghost" id="back-btn">Zurück</button>
+      <button class="btn" id="next-btn" disabled>Weiter</button>
+    </div>
+  </section>
+
+  <section id="screen-loading" class="screen center">
+    <h2>Auswertung läuft ...</h2>
+    <div class="spinner"></div>
+    <p id="loading-text"></p>
+  </section>
+
+  <section id="screen-fail" class="screen center">
+    <h1>Leider nicht bestanden</h1>
+    <div class="score" id="fail-score"></div>
+    <p id="fail-text"></p>
+    <p>Du brauchst mindestens 17. Gleiche Fragen, neue Reihenfolge.</p>
+    <p id="fail-attempt"></p>
+    <button class="btn" id="retry-btn">Nochmal versuchen</button>
+  </section>
+
+  <section id="screen-win" class="screen">
+    <h1>Bestanden!</h1>
+    <div class="score" id="win-score"></div>
+    <p class="center">Respekt, Papa. Hier ist dein wohlverdientes Geschenk:</p>
+    <div class="voucher">
+      <div class="label">GUTSCHEIN</div>
+      <div class="sub">für ein</div>
+      <div class="title">Rinderfilet-Abendessen</div>
+      <div class="sub">gekocht von <strong>Yannik</strong></div>
+      <div class="fine">
+        Einlösbar nach Terminabsprache. Garstufe nach Wunsch.<br>
+        Ausgestellt am <span id="voucher-date"></span>. Frohe Weihnachten!
+      </div>
+    </div>
+    <p class="center no-print"><button class="btn" id="print-btn">Gutschein drucken</button></p>
+  </section>
+
+</main>
+
+<script>
+  const PASS_SCORE = 17;
+
+  // Die erste Antwort in "answers" ist jeweils die richtige. Die Reihenfolge wird beim Anzeigen gemischt.
+  const QUESTIONS = [
+    // EHC Freiburg
+    {
+      category: "EHC Freiburg",
+      question: "1994 spielte eine NHL-Auswahl in der Franz-Siegel-Halle gegen die \"EHC Selects\". Welcher Superstar war dabei?",
+      answers: ["Wayne Gretzky", "Mario Lemieux", "Jaromír Jágr", "Mark Messier"],
+    },
+    {
+      category: "EHC Freiburg",
+      question: "2003 stieg der EHC in die DEL auf. Wen schlugen die Wölfe im Finale der 2. Bundesliga?",
+      answers: ["SC Riessersee", "SC Bietigheim-Bissingen", "EC Bad Nauheim", "Schwenninger Wild Wings"],
+    },
+    {
+      category: "EHC Freiburg",
+      question: "Gegen welches Team verloren die Wölfe 2004 die Play-downs und mussten aus der DEL absteigen?",
+      answers: ["Hannover Scorpions", "Iserlohn Roosters", "Augsburger Panther", "Nürnberg Ice Tigers"],
+    },
+    {
+      category: "EHC Freiburg",
+      question: "Welchen Titel holte der Vorgängerverein ERC Freiburg 1984, kurz bevor er Konkurs anmelden musste?",
+      answers: ["Den Deutschen Pokal", "Die Deutsche Meisterschaft", "Den Spengler Cup", "Den Europapokal"],
+    },
+    {
+      category: "EHC Freiburg",
+      question: "Wer führte den EHC Freiburg bei seiner Neugründung 1984 als Vorsitzender an?",
+      answers: ["Dr. Georg-Heinrich Kouba", "Franz Siegel", "Jaromír Frycer", "Tibor Vozár"],
+    },
+    {
+      category: "EHC Freiburg",
+      question: "In welcher Saison erreichte der EHC erstmals die Playoffs der 1. Bundesliga?",
+      answers: ["1990/91", "1988/89", "1992/93", "1983/84"],
+    },
+
+    // SC Freiburg
+    {
+      category: "SC Freiburg",
+      question: "Wie heißt das aktuelle Stadion des SC Freiburg?",
+      answers: ["Europa-Park Stadion", "Dreisamstadion", "Schwarzwald-Arena", "Breisgau-Park"],
+    },
+    {
+      category: "SC Freiburg",
+      question: "Welcher Trainer stand von 2011 bis 2024 an der Seitenlinie des SC?",
+      answers: ["Christian Streich", "Volker Finke", "Robin Dutt", "Julian Schuster"],
+    },
+    {
+      category: "SC Freiburg",
+      question: "Gegen wen verlor der SC 2022 das DFB-Pokalfinale im Elfmeterschießen?",
+      answers: ["RB Leipzig", "Eintracht Frankfurt", "Borussia Dortmund", "Bayer Leverkusen"],
+    },
+    {
+      category: "SC Freiburg",
+      question: "Wie heißt das Maskottchen des SC Freiburg?",
+      answers: ["Füchsle", "Wölfle", "Bobbele", "Bärli"],
+    },
+
+    // Angeln
+    {
+      category: "Angeln",
+      question: "Wo laicht der Europäische Aal?",
+      answers: ["In der Sargassosee", "Im Bodensee", "In der Nordsee", "Im Mittelmeer"],
+    },
+    {
+      category: "Angeln",
+      question: "Welcher ist der größte heimische Süßwasser-Raubfisch in Deutschland?",
+      answers: ["Wels", "Hecht", "Zander", "Huchen"],
+    },
+    {
+      category: "Angeln",
+      question: "Woran erkennt man Forellen und andere Lachsfische?",
+      answers: ["An der Fettflosse", "An den Barteln", "Am Kehlsack", "An der Seitenlinie"],
+    },
+    {
+      category: "Angeln",
+      question: "Was bezeichnet man beim Angeln als \"Drill\"?",
+      answers: [
+        "Den Kampf mit dem gehakten Fisch bis zur Landung",
+        "Das Vorbereiten des Köders",
+        "Das Auswerfen der Angel",
+        "Das Anfüttern einer Stelle",
+      ],
+    },
+
+    // Allgemeinwissen
+    {
+      category: "Allgemeinwissen",
+      question: "Welcher ist der höchste Berg im Schwarzwald?",
+      answers: ["Feldberg", "Belchen", "Schauinsland", "Kandel"],
+    },
+    {
+      category: "Allgemeinwissen",
+      question: "Gegen welches Land gewann Deutschland 1954 das WM-Finale (\"Wunder von Bern\")?",
+      answers: ["Ungarn", "Österreich", "Brasilien", "Uruguay"],
+    },
+    {
+      category: "Allgemeinwissen",
+      question: "An welchem Tag fiel die Berliner Mauer?",
+      answers: ["9. November 1989", "3. Oktober 1990", "13. August 1989", "9. Oktober 1989"],
+    },
+    {
+      category: "Allgemeinwissen",
+      question: "Für welches Element steht das chemische Symbol \"Au\"?",
+      answers: ["Gold", "Silber", "Aluminium", "Argon"],
+    },
+    {
+      category: "Allgemeinwissen",
+      question: "Wer nannte den Turm des Freiburger Münsters den \"schönsten Turm der Christenheit\"?",
+      answers: ["Jacob Burckhardt", "Johann Wolfgang von Goethe", "Martin Luther", "Friedrich Schiller"],
+    },
+    {
+      category: "Allgemeinwissen",
+      question: "In welchem Jahr wurde der Euro als Bargeld eingeführt?",
+      answers: ["2002", "1999", "2001", "2004"],
+    },
+  ];
+
+  const LOADING_TEXTS = [
+    "Yannik rechnet nach ...",
+    "Der Videoschiedsrichter schaut sich das nochmal an ...",
+    "Antworten werden mit Mama abgeglichen ...",
+    "Das Filet wird schon mal aus dem Kühlschrank geholt ...",
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  let deck = [];
+  let selections = [];
+  let current = 0;
+  let attempts = 0;
+
+  function shuffle(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function showScreen(name) {
+    document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+    $(`screen-${name}`).classList.add("active");
+  }
+
+  function startQuiz() {
+    attempts++;
+    deck = shuffle(QUESTIONS).map((q) => ({ ...q, options: shuffle(q.answers) }));
+    selections = new Array(deck.length).fill(null);
+    current = 0;
+    showScreen("quiz");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = deck[current];
+    $("q-category").textContent = q.category;
+    $("q-counter").textContent = `Frage ${current + 1} von ${deck.length}`;
+    $("q-progress").style.width = `${(current / deck.length) * 100}%`;
+    $("q-text").textContent = q.question;
+
+    const container = $("q-options");
+    container.innerHTML = "";
+    q.options.forEach((option) => {
+      const btn = document.createElement("button");
+      btn.className = "option" + (selections[current] === option ? " selected" : "");
+      btn.textContent = option;
+      btn.addEventListener("click", () => {
+        selections[current] = option;
+        renderQuestion();
+      });
+      container.appendChild(btn);
+    });
+
+    $("back-btn").style.visibility = current === 0 ? "hidden" : "visible";
+    $("next-btn").disabled = selections[current] === null;
+    $("next-btn").textContent = current === deck.length - 1 ? "Auswerten" : "Weiter";
+  }
+
+  function nextQuestion() {
+    if (current < deck.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      evaluate();
+    }
+  }
+
+  function previousQuestion() {
+    if (current > 0) {
+      current--;
+      renderQuestion();
+    }
+  }
+
+  function evaluate() {
+    showScreen("loading");
+    const texts = shuffle(LOADING_TEXTS);
+    let i = 0;
+    $("loading-text").textContent = texts[0];
+    const ticker = setInterval(() => {
+      i = (i + 1) % texts.length;
+      $("loading-text").textContent = texts[i];
+    }, 900);
+
+    setTimeout(() => {
+      clearInterval(ticker);
+      const score = deck.filter((q, idx) => selections[idx] === q.answers[0]).length;
+      if (score >= PASS_SCORE) {
+        showWin(score);
+      } else {
+        showFail(score);
+      }
+    }, 3200);
+  }
+
+  function failMessage(score) {
+    if (score >= 15) return "Sooo knapp! Das Filet braucht nur noch ein paar Minuten in der Pfanne.";
+    if (score >= 11) return "Solide Leistung ... für jemanden, der nebenbei Sportschau guckt.";
+    if (score >= 6) return "Hmm. Vielleicht doch weniger Fernsehen und mehr Zeitung lesen?";
+    return "Papa ... hast du die Fragen überhaupt gelesen?";
+  }
+
+  function attemptMessage() {
+    if (attempts === 1) return "";
+    if (attempts === 2) return "Das war schon Versuch Nr. 2. Kein Stress.";
+    if (attempts <= 4) return `Versuch Nr. ${attempts}. Wir glauben an dich. Größtenteils.`;
+    return `Versuch Nr. ${attempts}. Das Rinderfilet wird langsam alt.`;
+  }
+
+  function showFail(score) {
+    $("fail-score").textContent = `${score} / ${deck.length}`;
+    $("fail-text").textContent = failMessage(score);
+    $("fail-attempt").textContent = attemptMessage();
+    showScreen("fail");
+  }
+
+  function showWin(score) {
+    $("win-score").textContent = `${score} / ${deck.length}`;
+    $("voucher-date").textContent = new Date().toLocaleDateString("de-DE");
+    showScreen("win");
+    launchConfetti();
+  }
+
+  function launchConfetti() {
+    const colors = ["#b3202a", "#d9a93f", "#1f5f3f", "#ffffff"];
+    for (let i = 0; i < 150; i++) {
+      const piece = document.createElement("div");
+      piece.className = "confetti";
+      piece.style.left = `${Math.random() * 100}vw`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+      piece.style.animationDelay = `${Math.random() * 1.5}s`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 7000);
+    }
+  }
+
+  function createSnow() {
+    for (let i = 0; i < 60; i++) {
+      const flake = document.createElement("div");
+      flake.className = "flake";
+      const size = 3 + Math.random() * 5;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.animationDuration = `${6 + Math.random() * 10}s`;
+      flake.style.animationDelay = `${-Math.random() * 15}s`;
+      document.body.appendChild(flake);
+    }
+  }
+
+  $("start-btn").addEventListener("click", startQuiz);
+  $("retry-btn").addEventListener("click", startQuiz);
+  $("next-btn").addEventListener("click", nextQuestion);
+  $("back-btn").addEventListener("click", previousQuestion);
+  $("print-btn").addEventListener("click", () => window.print());
+
+  createSnow();
+</script>
+</body>
+</html>
